@@ -1,0 +1,9 @@
+检查日期：2026-11-28
+Node: v22.20.0
+npm: 10.9.3
+java version "21.0.2" 2024-01-16 LTS
+Java(TM) SE Runtime Environment (build 21.0.2+13-LTS-58)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.2+13-LTS-58, mixed mode, sharing)
+前端栈：Vue 3、Vite、Element Plus（精确版本见package-lock.json）
+租客端接口目标：http://127.0.0.1:8081
+后端8081：HTTP连接未成功；未验证数据库与短信服务。

@@ -1,0 +1,6 @@
+检查日期：2026-11-28（Asia/Shanghai）
+项目目录：D:/尚庭公寓/4.代码/lease/lease
+命令：git rev-parse --show-toplevel
+fatal: not a git repository (or any of the parent directories): .git
+结论：此目录不是Git仓库；本目录可核验提交次数为0，无HEAD哈希，无已配置远程仓库。
+本检查不证明其他未提供目录没有提交；未创建或倒填任何提交。

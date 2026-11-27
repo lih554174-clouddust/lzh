@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-28",
+  "mode": "Playwright route fixtures; not live backend integration",
+  "passed": [
+    "SMS login and access-token header",
+    "invalid rent range blocked",
+    "room filters sent to API",
+    "room detail",
+    "apartment booking payload",
+    "cancel appointment",
+    "lease detail",
+    "history list",
+    "390px mobile no overflow",
+    "HTTP failure and retry",
+    "empty result",
+    "expired token clears session"
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,70 @@
+李子晗的租房平台：前端启动与首次 Git 提交
+
+一、运行前端
+在项目目录打开 PowerShell，逐行执行：
+Set-Location -LiteralPath 'D:\尚庭公寓\4.代码\lease\lease\frontend'
+npm.cmd ci
+npm.cmd run dev
+浏览器打开 http://127.0.0.1:5173
+另在 IDEA 启动 web-app（8081），并确认数据库、Redis、短信服务配置正确。服务没有启动时，网页仍可显示，但登录和业务请求无法完成。
+
+二、先提交前端到本地 Git
+当前没有 Git 仓库。以下命令由你实际执行后才会产生提交，不需要编造次数或哈希。
+为避免本地后端配置及硬编码密钥被上传，第一次只暂存 frontend 和根 .gitignore，暂不使用 git add .。
+
+1. 进入项目根目录：
+Set-Location -LiteralPath 'D:\尚庭公寓\4.代码\lease\lease'
+
+2. 初始化本地仓库：
+git init
+git branch -M main
+
+3. 设置提交身份（邮箱改成自己的 GitHub/Gitee 邮箱或其提供的隐私邮箱）：
+git config user.name "李子晗"
+git config user.email "你的邮箱"
+这两个命令只设置此仓库的身份，不会修改所有项目的全局设置。
+
+4. 暂存前端和忽略规则，并检查：
+git add -- frontend .gitignore
+git diff --cached --stat
+git status
+node_modules、dist、target、本地 application.yml 与 .env 应当不在暂存列表中。
+frontend/evidence 中的截图为实际前端测试证据，标注 mock 的图片使用模拟接口数据。
+
+5. 创建本地提交：
+git commit -m "feat: 添加租房平台租客端页面与接口对接"
+git log -1 --oneline
+到这里已有一次本地提交，但还没有上传到网站。
+
+三、上传 GitHub 或 Gitee
+1. 在 GitHub 或 Gitee 登录，创建一个空仓库，例如 lease-platform。建议先设为私有；不要在网站勾选自动生成 README、.gitignore 或许可证，避免首次推送冲突。
+2. 复制网页提供的 HTTPS 仓库地址，然后执行（替换下方示例地址）：
+git remote add origin https://gitee.com/你的用户名/lease-platform.git
+git remote -v
+git push -u origin main
+3. 按 Git 客户端提示登录。若 HTTPS 提示认证失败，按平台指引使用个人访问令牌或凭据管理器；不要把令牌写进代码或仓库 URL。
+4. 刷新仓库网页，确认可以看到 frontend。以后修改代码后：
+git add -- frontend .gitignore
+git commit -m "fix: 描述本次实际修改"
+git push
+没有文件修改时不需要创建空提交，也不要为了次数拆分或倒填日期。
+
+四、如何填写记录册
+在项目根目录运行：
+git rev-list --count HEAD
+git rev-parse HEAD
+git remote get-url origin
+分别得到全部本地提交次数、最新完整提交哈希、远程仓库地址。
+
+第一周要求的是 2026-11-23 至 2026-11-27 的提交。用以下 PowerShell 命令按提交者时间、北京时间统计，不把 11月28日之后的新提交记到第一周：
+$weekStart = [DateTimeOffset]::Parse('2026-11-23T00:00:00+08:00')
+$weekEnd = [DateTimeOffset]::Parse('2026-11-28T00:00:00+08:00')
+$weekEntries = @(git log --format='%H|%cI' | Where-Object { $commitTime = [DateTimeOffset]::Parse(($_ -split '\|')[1]); $commitTime -ge $weekStart -and $commitTime -lt $weekEnd })
+$weekEntries.Count
+if ($weekEntries.Count -gt 0) { ($weekEntries[0] -split '\|')[0] } else { '第一周无提交，周内最新哈希不适用' }
+
+记录册当前根据检查填写：此目录未初始化仓库，可核验提交次数0，无提交哈希和远程地址。
+你今天完成第一次提交后，可以记录“截至当前共1次提交”，但第一周的次数仍应根据上述周内统计填写。git commit 的次数与 git push 的次数不是一回事。
+
+五、后端什么时候提交
+当前后端已有本地连接配置及硬编码 JWT 密钥。首次只提交前端。后续将后端凭据改成环境变量或未跟踪的本地配置，提供不含真实凭据的配置样例，再检查 git diff --cached 后提交后端。不要删除本地运行所需配置；.gitignore 只负责不跟踪文件。
