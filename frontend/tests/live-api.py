@@ -1,5 +1,5 @@
 """Real services only. Test OTP is seeded in Redis; no SMS is sent."""
-import json, time, statistics, datetime, pathlib, requests, redis, yaml
+import json, time, statistics, datetime, pathlib, requests, redis, yaml, os
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 cfg = yaml.safe_load((ROOT/'web/web-app/src/main/resources/application.yml').read_text(encoding='utf-8'))
 rc = cfg['spring']['data']['redis']
@@ -19,6 +19,7 @@ def login(phone):
     try:
         call(s,'login',506,body={'phone':phone,'code':'000000'})
         token=call(s,'login',body={'phone':phone,'code':'381135'})
+        assert not r.exists(key), 'Successful SMS login must consume its OTP'
         s.headers['access-token']=token
     finally:r.delete(key)
     return s
@@ -54,5 +55,5 @@ try:
     print('Performance',perf,flush=True)
 finally:
     out={'date':datetime.datetime.now().isoformat(),'mode':'live HTTP via Vite proxy to Spring Boot / real MySQL + Redis; test OTP seeded, SMS provider excluded','results':results,'performance':globals().get('perf'),'appointment_id':globals().get('aid')}
-    (ROOT/'frontend/evidence/week2/live-api-results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+    (ROOT/os.getenv('LIVE_API_RESULT','frontend/evidence/week2/live-api-results.json')).write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
     print('Checks',len(results),'passed',sum(x['actual']==x['expected'] for x in results))

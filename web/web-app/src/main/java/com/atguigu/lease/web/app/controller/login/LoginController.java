@@ -19,6 +19,18 @@ public class LoginController {
     @Autowired
     private LoginService service;
 
+    @PostMapping("login/register")
+    @Operation(summary = "账号密码注册")
+    public Result<String> register(@RequestBody com.atguigu.lease.web.app.vo.user.AccountVo account) {
+        return Result.ok(service.register(account));
+    }
+
+    @PostMapping("login/password")
+    @Operation(summary = "账号密码登录")
+    public Result<String> passwordLogin(@RequestBody com.atguigu.lease.web.app.vo.user.AccountVo account) {
+        return Result.ok(service.passwordLogin(account));
+    }
+
     @GetMapping("login/getCode")
     @Operation(summary = "获取短信验证码")
     public Result getCode(@RequestParam String phone) {

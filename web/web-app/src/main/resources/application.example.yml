@@ -18,6 +18,8 @@ aliyun:
     access-key-id: ${SMS_ACCESS_KEY_ID}
     access-key-secret: ${SMS_ACCESS_KEY_SECRET}
     endpoint: dysmsapi.aliyuncs.com
+    sign-name: ${SMS_SIGN_NAME:}
+    template-code: ${SMS_TEMPLATE_CODE:}
 springdoc:
   default-flat-param-object: true
 # Copy to ignored application.yml and supply environment values.

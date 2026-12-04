@@ -1,0 +1,14 @@
+-------------------------------------------------------------------------------
+Test set: com.atguigu.lease.web.app.service.impl.AccountLoginServiceTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.071 s - in com.atguigu.lease.web.app.service.impl.AccountLoginServiceTest
+
+-------------------------------------------------------------------------------
+Test set: com.atguigu.lease.web.app.service.impl.SmsDeliveryTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s - in com.atguigu.lease.web.app.service.impl.SmsDeliveryTest
+
+-------------------------------------------------------------------------------
+Test set: com.atguigu.lease.web.app.service.impl.ViewAppointmentServiceImplTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s - in com.atguigu.lease.web.app.service.impl.ViewAppointmentServiceImplTest

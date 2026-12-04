@@ -8,6 +8,8 @@ const view = ref('rooms'), user = ref(null), logged = ref(!!session.get())
 const busy = ref(false), error = ref(''), records = ref([]), total = ref(0), page = ref(1)
 const loginOpen = ref(false), loginBusy = ref(false), codeBusy = ref(false), countdown = ref(0)
 const loginForm = reactive({ phone: '', code: '' })
+const authMode = ref('password')
+const accountForm = reactive({ username: '', password: '', confirmPassword: '', nickname: '' })
 const filters = reactive({ provinceId: '', cityId: '', districtId: '', minRent: '', maxRent: '', orderType: '', paymentTypeId: '' })
 const provinces = ref([]), cities = ref([]), districts = ref([]), payments = ref([])
 const detail = ref(null), detailOpen = ref(false), detailBusy = ref(false), activeImage = ref(0)
@@ -68,6 +70,24 @@ async function login() {
   loginBusy.value = true
   try { const token = await api.login({ ...loginForm }); if (typeof token !== 'string' || !token) throw new Error('登录响应缺少令牌'); session.set(token); logged.value = true; loginOpen.value = false; booking.phone = loginForm.phone; loginForm.code = ''; await init() } catch (e) { showError(e) } finally { loginBusy.value = false }
 }
+function changeAuthMode() {
+  accountForm.password = ''; accountForm.confirmPassword = ''; loginForm.code = ''
+}
+async function submitAccount() {
+  if (!/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(accountForm.username)) return ElMessage.warning('账号需为4—32位字母、数字或下划线，且以字母开头')
+  if (accountForm.password.length < 8 || accountForm.password.length > 64 || new TextEncoder().encode(accountForm.password).length > 72) return ElMessage.warning('密码需为8—64位，UTF-8编码不超过72字节')
+  if (authMode.value === 'register' && accountForm.password !== accountForm.confirmPassword) return ElMessage.warning('两次输入的密码不一致')
+  loginBusy.value = true
+  try {
+    const body = { username: accountForm.username, password: accountForm.password, nickname: accountForm.nickname }
+    const token = await (authMode.value === 'register' ? api.register(body) : api.passwordLogin(body))
+    if (typeof token !== 'string' || !token) throw new Error('登录响应缺少令牌')
+    session.set(token); logged.value = true; loginOpen.value = false; booking.phone = ''
+    accountForm.password = ''; accountForm.confirmPassword = ''
+    ElMessage.success(authMode.value === 'register' ? '注册成功，已为你登录' : '登录成功')
+    await init()
+  } catch (e) { showError(e) } finally { loginBusy.value = false }
+}
 async function changeProvince() {
   const sequence = ++regionSequence; filters.cityId = ''; filters.districtId = ''; cities.value = []; districts.value = []
   try { if (filters.provinceId) { const result = await api.cities(filters.provinceId); if (sequence === regionSequence) cities.value = result || [] } } catch (e) { showError(e) }
@@ -126,7 +146,7 @@ onUnmounted(() => { clearInterval(timer); window.removeEventListener('lease-auth
         <div class="filter-bottom"><span>按区域与预算，发现适合你的空间</span><button class="text-button" @click="resetFilters()">重置条件</button></div>
       </section>
       <div class="section-toolbar"><div><h2>{{ tabs.find(t => t[0] === view)[1] }}</h2><span v-if="logged && !busy && !error">共 {{ total }} {{ view === 'rooms' || view === 'history' ? '间' : '条' }}</span></div><el-select v-if="view === 'rooms'" v-model="filters.orderType" class="sort" aria-label="排序方式" placeholder="默认排序" :disabled="!logged" @change="search"><el-option label="默认排序" value="" /><el-option label="租金从低到高" value="asc" /><el-option label="租金从高到低" value="desc" /></el-select><el-button v-else :disabled="!logged" @click="load">刷新列表</el-button></div>
-      <section v-if="!logged" class="welcome-state"><div class="window-art" aria-hidden="true"><div></div><div></div><span></span></div><h2>你的新生活，从这里开始</h2><p>登录后查看在租房源、预约看房，管理你的租住安排。</p><el-button type="primary" size="large" @click="loginOpen = true">登录，开始找房</el-button><small>新手机号验证后自动注册</small></section>
+      <section v-if="!logged" class="welcome-state"><div class="window-art" aria-hidden="true"><div></div><div></div><span></span></div><h2>你的新生活，从这里开始</h2><p>登录后查看在租房源、预约看房，管理你的租住安排。</p><el-button type="primary" size="large" @click="loginOpen = true">登录，开始找房</el-button><small>支持账号密码注册与登录</small></section>
       <section v-else-if="busy" class="loading-state" aria-live="polite"><el-skeleton :rows="6" animated /></section>
       <section v-else-if="error" class="empty-state" role="alert"><span class="state-icon">!</span><h3>暂时无法加载</h3><p>{{ error }}</p><el-button @click="load">重新加载</el-button></section>
       <section v-else-if="!records.length" class="empty-state"><span class="state-icon">⌂</span><h3>{{ view === 'rooms' ? '暂未找到符合条件的房间' : '这里还没有记录' }}</h3><p>{{ view === 'rooms' ? '试试其他区域，或调整租金预算。' : '去发现房源，开始安排你的看房计划。' }}</p><el-button @click="view === 'rooms' ? resetFilters() : navigate('rooms')">{{ view === 'rooms' ? '清空筛选' : '发现房源' }}</el-button></section>
@@ -140,7 +160,27 @@ onUnmounted(() => { clearInterval(timer); window.removeEventListener('lease-auth
     </main>
     <footer><a class="footer-brand" href="#" @click.prevent="navigate('rooms')">尚庭公寓</a><span>让租住，回归生活。</span><span>房源 · 预约 · 租住</span></footer>
 
-    <el-dialog v-model="loginOpen" title="欢迎来到尚庭" width="430px" class="responsive-dialog" :close-on-click-modal="false"><p class="dialog-intro">用手机号登录，开启你的租住生活。</p><el-form label-position="top" @submit.prevent="login"><el-form-item label="手机号码"><el-input v-model="loginForm.phone" maxlength="11" placeholder="请输入手机号" autocomplete="tel" inputmode="tel" /></el-form-item><el-form-item label="短信验证码"><div class="code-row"><el-input v-model="loginForm.code" maxlength="6" placeholder="6位验证码" autocomplete="one-time-code" inputmode="numeric" /><el-button :disabled="countdown > 0" :loading="codeBusy" @click="sendCode">{{ countdown ? countdown + '秒后重试' : '获取验证码' }}</el-button></div></el-form-item><el-button type="primary" native-type="submit" class="full-width" :loading="loginBusy">登录 / 注册</el-button></el-form><p class="form-note">未注册的手机号将自动创建账号。</p></el-dialog>
+    <el-dialog v-model="loginOpen" title="欢迎来到尚庭" width="460px" class="responsive-dialog" :close-on-click-modal="false" @closed="changeAuthMode">
+      <el-tabs v-model="authMode" @tab-change="changeAuthMode">
+        <el-tab-pane label="账号登录" name="password" />
+        <el-tab-pane label="注册账号" name="register" />
+        <el-tab-pane label="短信登录" name="sms" />
+      </el-tabs>
+      <el-form v-if="authMode !== 'sms'" label-position="top" @submit.prevent="submitAccount">
+        <el-form-item label="账号"><el-input v-model="accountForm.username" maxlength="32" placeholder="字母开头，4—32位字母、数字或下划线" autocomplete="username" :disabled="loginBusy" /></el-form-item>
+        <el-form-item v-if="authMode === 'register'" label="昵称（选填）"><el-input v-model="accountForm.nickname" maxlength="20" placeholder="希望我们如何称呼你" :disabled="loginBusy" /></el-form-item>
+        <el-form-item label="密码"><el-input v-model="accountForm.password" type="password" show-password maxlength="64" placeholder="请输入8—64位密码" :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'" :disabled="loginBusy" /></el-form-item>
+        <el-form-item v-if="authMode === 'register'" label="确认密码"><el-input v-model="accountForm.confirmPassword" type="password" show-password maxlength="64" placeholder="请再次输入密码" autocomplete="new-password" :disabled="loginBusy" /></el-form-item>
+        <el-button type="primary" native-type="submit" class="full-width" :loading="loginBusy">{{ authMode === 'register' ? '注册并登录' : '登录' }}</el-button>
+        <p class="form-note">{{ authMode === 'register' ? '注册独立账号，无需短信验证码。账号不区分大小写。' : '使用已注册的账号登录；没有账号请先选择“注册账号”。' }}</p>
+      </el-form>
+      <el-form v-else label-position="top" @submit.prevent="login">
+        <p class="form-note">短信服务暂未开通，请优先使用账号登录或注册。</p>
+        <el-form-item label="手机号码"><el-input v-model="loginForm.phone" maxlength="11" placeholder="请输入手机号" autocomplete="tel" inputmode="tel" /></el-form-item>
+        <el-form-item label="短信验证码"><div class="code-row"><el-input v-model="loginForm.code" maxlength="6" placeholder="6位验证码" autocomplete="one-time-code" inputmode="numeric" /><el-button :disabled="countdown > 0" :loading="codeBusy" @click="sendCode">{{ countdown ? countdown + '秒后重试' : '获取验证码' }}</el-button></div></el-form-item>
+        <el-button type="primary" native-type="submit" class="full-width" :loading="loginBusy">短信登录</el-button>
+      </el-form>
+    </el-dialog>
 
     <el-drawer v-model="detailOpen" title="房间详情" size="720px" class="detail-drawer"><el-skeleton v-if="detailBusy" :rows="10" animated /><template v-else-if="detail"><div class="detail-photo"><el-image v-if="imageUrl(photos[activeImage]?.url)" :src="imageUrl(photos[activeImage].url)" fit="cover" alt="房间照片"><template #error><div class="photo-empty">图片暂不可用</div></template></el-image><div v-else class="photo-empty">暂无房间照片</div></div><div v-if="photos.length > 1" class="photo-thumbs"><button v-for="(photo,index) in photos" :key="index" :class="{selected: activeImage === index}" :aria-label="'查看第'+(index+1)+'张照片'" @click="activeImage = index"><el-image :src="imageUrl(photo.url)" fit="cover" alt="房间缩略图" /></button></div><p class="eyebrow">{{ detailApartment.cityName }} · {{ detailApartment.districtName }}</p><h2>{{ detailApartment.name }} {{ detail.roomNumber }}室</h2><p class="detail-price">¥{{ money(detail.rent) }} <small>/ 月</small></p><p class="muted">{{ detailApartment.addressDetail }}</p><div class="detail-facts"><span v-for="attr in detail.attrValueVoList || []" :key="attr.id">{{ attr.attrKeyName }}<strong>{{ attr.name }}</strong></span></div><h3>房间配套</h3><div class="tags"><span v-for="item in detail.facilityInfoList || []" :key="item.id">{{ item.name }}</span><span v-if="!detail.facilityInfoList?.length">暂无配套说明</span></div><h3>租住方案</h3><p>支付方式：{{ (detail.paymentTypeList || []).map(p => p.name).join('、') || '请咨询公寓' }}</p><p>可选租期：{{ (detail.leaseTermList || []).map(p => p.monthCount + (p.unit || '个月')).join('、') || '请咨询公寓' }}</p><p v-for="fee in detail.feeValueVoList || []" :key="fee.id">{{ fee.feeKeyName }}：{{ fee.name }}</p><div class="detail-cta"><span>实地看看，更了解你的新家</span><el-button type="primary" size="large" @click="beginBooking">预约看房</el-button></div></template></el-drawer>
 

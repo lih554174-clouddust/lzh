@@ -16,6 +16,10 @@ import lombok.NoArgsConstructor;
 @Data
 public class UserInfo extends BaseEntity {
 
+    @Schema(description = "独立登录账号，与已验证手机号分开")
+    @TableField(value = "username")
+    private String username;
+
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "手机号码（用做登录用户名）")
@@ -24,6 +28,7 @@ public class UserInfo extends BaseEntity {
 
     @Schema(description = "密码")
     @TableField(value = "password", select = false)
+    @JsonIgnore
     private String password;
 
     @Schema(description = "头像url")

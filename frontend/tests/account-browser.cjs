@@ -1,0 +1,56 @@
+const fs=require('fs');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const username='demo'+Date.now(),password='Lease!'+require('crypto').randomBytes(8).toString('hex');
+ const checks=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try {
+ await page.goto('http://127.0.0.1:5173');
+ await page.getByRole('button',{name:'登录，开始找房',exact:true}).click();
+ const dialog=page.getByRole('dialog');
+ await page.getByRole('tab',{name:'注册账号',exact:true}).click();
+ await page.getByPlaceholder('字母开头，4—32位字母、数字或下划线').fill(username);
+ await page.getByPlaceholder('希望我们如何称呼你').fill('核验演示用户');
+ await page.getByPlaceholder('请输入8—64位密码').fill(password);
+ await page.getByPlaceholder('请再次输入密码').fill('Mismatch123');
+ await dialog.getByRole('button',{name:'注册并登录',exact:true}).click();
+ await page.getByText('两次输入的密码不一致',{exact:true}).waitFor();checks.push('确认密码不一致阻止注册');
+ await page.getByPlaceholder('请再次输入密码').fill(password);
+ await dialog.getByRole('button',{name:'注册并登录',exact:true}).click();
+ await page.locator('.room-card').first().waitFor();checks.push('浏览器注册写入真实数据库并自动登录');
+ await page.getByText('核验演示用户',{exact:true}).waitFor();checks.push('昵称展示');
+ await page.getByRole('button',{name:'退出',exact:true}).click();
+ await page.getByRole('button',{name:'登录，开始找房',exact:true}).click();
+ await page.getByRole('tab',{name:'账号登录',exact:true}).click();
+ await page.getByPlaceholder('请输入8—64位密码').fill('Incorrect123!');
+ await dialog.getByRole('button',{name:'登录',exact:true}).click();
+ await page.getByText('账号或密码错误',{exact:true}).waitFor();checks.push('错误密码拒绝登录');
+ await page.getByPlaceholder('请输入8—64位密码').fill(password);
+ await dialog.getByRole('button',{name:'登录',exact:true}).click();
+ await page.locator('.room-card').first().waitFor();checks.push('退出后正确密码再次登录');
+ await page.locator('.room-card').first().click();await page.getByRole('button',{name:'预约看房',exact:true}).waitFor();checks.push('新账号可以读取真实房间详情');
+ await page.locator('.el-drawer__close-btn').click();
+ const apiResults=await page.evaluate(async ({username,password})=>{
+   const call=async(path,body)=>{const r=await fetch('/app/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json()};
+   const duplicate=await call('login/register',{username,password});
+   const weak=await call('login/register',{username:username+'x',password:'123'});
+   const uppercase=await call('login/password',{username:username.toUpperCase(),password});
+   const sms=await (await fetch('/app/login/getCode?phone=19900001137')).json();
+   return {duplicate:duplicate.code,weak:weak.code,uppercase:uppercase.code,sms:sms.code,smsMessage:sms.message};
+ },{username,password});
+ if(apiResults.duplicate!==409||apiResults.weak!==202||apiResults.uppercase!==200||apiResults.sms!==503)throw Error(JSON.stringify(apiResults));
+ checks.push('重复账号409、弱密码202、账号大小写兼容、未配置短信503');
+ await page.getByRole('button',{name:'退出',exact:true}).click();
+ await page.getByRole('button',{name:'登录，开始找房',exact:true}).click();
+ await page.getByPlaceholder('请输入8—64位密码').fill(password);
+ await page.waitForTimeout(3500);
+ await page.screenshot({path:'frontend/evidence/account-login-desktop.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('登录页横向溢出');
+ await page.screenshot({path:'frontend/evidence/account-login-mobile.png',fullPage:true});checks.push('390px账号表单无横向溢出');
+ if(errors.length)throw Error(errors.join(';'));
+ fs.writeFileSync('frontend/evidence/account-auth-results.json',JSON.stringify({date:new Date().toISOString(),mode:'live browser + real MySQL/Redis; no SMS',username,checks,apiResults,pageErrors:errors},null,2));
+ console.log('Checks passed:',checks.length);console.log('Demo account:',username);console.log('Demo password:',password);
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

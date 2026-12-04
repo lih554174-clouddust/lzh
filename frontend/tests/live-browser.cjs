@@ -8,9 +8,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
  try {
  await page.goto('http://127.0.0.1:5173');
  await page.getByRole('button',{name:'登录，开始找房',exact:true}).click();
+ await page.getByRole('tab',{name:'短信登录',exact:true}).click();
  await page.getByPlaceholder('请输入手机号',{exact:true}).fill('19900001135');
  await page.getByPlaceholder('6位验证码').fill('381135');
- await page.getByRole('dialog').getByRole('button',{name:'登录 / 注册'}).click();
+ await page.getByRole('dialog').getByRole('button',{name:'短信登录',exact:true}).click();
  await page.locator('.room-card').first().waitFor();passed.push('真实页面登录及房源列表');
  await page.waitForTimeout(5000);
  const imgs=await page.locator('.room-card img').evaluateAll(xs=>xs.map(x=>({src:x.src,loaded:x.complete&&x.naturalWidth>0})));

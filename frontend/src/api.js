@@ -30,6 +30,8 @@ export async function request(path, { query = {}, body, method = 'GET', signal }
   } finally { clearTimeout(timeout); signal?.removeEventListener('abort', onAbort) }
 }
 export const api = {
+  register: body => request('login/register', { method: 'POST', body }),
+  passwordLogin: body => request('login/password', { method: 'POST', body }),
   code: phone => request('login/getCode', { query: { phone } }),
   login: body => request('login', { method: 'POST', body }),
   user: () => request('info'),
