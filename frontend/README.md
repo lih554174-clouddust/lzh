@@ -33,14 +33,16 @@ npm.cmd run dev
 
 预约按后端实体提交 `apartmentId`、`name`、`phone`、`appointmentTime`、`additionalInfo`、`appointmentStatus`，不从客户端指定 userId。日期使用 `yyyy-MM-dd HH:mm:ss`。取消前先查询详情核对状态。房间面积等信息从属性列表读取，不假定 RoomInfo 存在 area 字段。
 
-租约目前提供查询与详情，不替用户执行确认签约、续约和退租操作。现有后端部分按 ID 读取/更新接口未显式校验记录归属，正式使用前应在服务端补齐对象级鉴权，不能依靠前端隐藏按钮保证权限。
+租约目前提供查询与详情，不替用户执行确认签约、续约和退租操作。本周已修复看房预约归属校验及取消状态流转。租约等其他对象权限仍需专项检查，不因预约测试通过而认定整个后端鉴权完备。
 
 ## 验证与证据
 
-`npm.cmd run build` 通过。浏览器验证使用 Playwright 拦截请求返回与 Java VO 对齐的模拟数据，覆盖登录、token 请求头、租金校验、筛选参数、房间详情、预约提交和取消、租约查询、历史、空结果、服务错误和过期会话、390px 手机布局。模拟数据仅存在测试脚本，生产页面不会在服务失败时伪造房源。
+第一周模拟证据保留在 evidence/。2026-12-04真实联调证据在 [evidence/week2/README.md](evidence/week2/README.md)：54次HTTP断言、7项预约单测及7项浏览器检查通过。验证码由测试脚本写入真实Redis，不代表阿里云短信发送通过；旧公网图片和完整租约业务仍有待验证项。
 
-`evidence/frontend-ui-test-results.json` 为测试记录，`*-mock.png` 明确为模拟接口截图，`frontend-home-desktop.png` 为实际未登录页面。当前后端 8081 未启动，未执行真实短信发送、数据库写入或端到端服务联调；性能指标尚未实测。
+## 后端配置与启动
 
-## Git 提交前
+后端源码已纳入仓库，使用JDK 17或兼容版本及Maven。复制 web/web-app/src/main/resources/application.example.yml 为被Git忽略的application.yml，配置MySQL、Redis和短信服务；设置LEASE_JWT_SECRET环境变量（至少32字节）。本地测试辅助启动脚本从被忽略的配置读取lease.jwt-secret，并注入子进程环境。
 
-当前原始项目没有 `.git`，因此没有历史提交或远程地址。不要把下载的源码包当作已有 Git 仓库。建议首先只提交本目录和根 `.gitignore`。现有后端包含本地连接配置以及硬编码 JWT 密钥；提交完整后端前需将凭据改为环境变量并复核。根忽略规则已排除本地 application.yml、.env、node_modules、target、dist 和 IDE 文件。
+在仓库根执行 mvn -pl web/web-app -am package，随后 java -jar web/web-app/target/web-app-1.0-SNAPSHOT.jar。原短信测试默认禁用，需要显式设置RUN_SMS_TEST=true及SMS_TEST_PHONE才运行。管理端默认8080，需要另行准备自己的连接及MinIO配置；本轮未进行管理端验收。
+
+真实回归脚本：tests/live-api.py、tests/run-browser.py。测试脚本依赖Python requests、redis、PyYAML；浏览器依赖Playwright及Chrome。详情见本周证据说明。本地配置、密码及运行日志禁止加入提交。
