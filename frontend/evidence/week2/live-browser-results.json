@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-04T08:00:46.729Z",
+  "mode": "real browser, no route mocks, real backend and MinIO; Redis test OTP",
+  "passed": [
+    "真实页面登录及房源列表",
+    "本地MinIO真实图片加载",
+    "非法租金区间提示",
+    "房间详情真实接口",
+    "真实取消预约状态展示",
+    "真实浏览历史展示",
+    "390px移动布局"
+  ],
+  "pageErrors": [],
+  "limitations": [
+    "6条旧公网图片未加载，待迁移原始图片资源"
+  ]
+}

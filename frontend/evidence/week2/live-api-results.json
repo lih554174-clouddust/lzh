@@ -1,0 +1,338 @@
+{
+  "date": "2026-12-04T15:57:25.105798",
+  "mode": "live HTTP via Vite proxy to Spring Boot / real MySQL + Redis; test OTP seeded, SMS provider excluded",
+  "results": [
+    {
+      "path": "room/pageItem",
+      "expected": 501,
+      "actual": 501,
+      "ms": 164.42
+    },
+    {
+      "path": "login",
+      "expected": 506,
+      "actual": 506,
+      "ms": 338.97
+    },
+    {
+      "path": "login",
+      "expected": 200,
+      "actual": 200,
+      "ms": 260.99
+    },
+    {
+      "path": "login",
+      "expected": 506,
+      "actual": 506,
+      "ms": 17.74
+    },
+    {
+      "path": "login",
+      "expected": 200,
+      "actual": 200,
+      "ms": 32.65
+    },
+    {
+      "path": "info",
+      "expected": 200,
+      "actual": 200,
+      "ms": 52.02
+    },
+    {
+      "path": "region/province/list",
+      "expected": 200,
+      "actual": 200,
+      "ms": 30.16
+    },
+    {
+      "path": "payment/list",
+      "expected": 200,
+      "actual": 200,
+      "ms": 25.62
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 109.78
+    },
+    {
+      "path": "room/getDetailById",
+      "expected": 200,
+      "actual": 200,
+      "ms": 56.23
+    },
+    {
+      "path": "history/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 50.64
+    },
+    {
+      "path": "agreement/listItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 31.16
+    },
+    {
+      "path": "appointment/saveOrUpdate",
+      "expected": 202,
+      "actual": 202,
+      "ms": 56.8
+    },
+    {
+      "path": "appointment/saveOrUpdate",
+      "expected": 200,
+      "actual": 200,
+      "ms": 45.26
+    },
+    {
+      "path": "appointment/listItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 38.3
+    },
+    {
+      "path": "appointment/getDetailById",
+      "expected": 200,
+      "actual": 200,
+      "ms": 37.57
+    },
+    {
+      "path": "appointment/getDetailById",
+      "expected": 403,
+      "actual": 403,
+      "ms": 18.83
+    },
+    {
+      "path": "appointment/saveOrUpdate",
+      "expected": 403,
+      "actual": 403,
+      "ms": 9.83
+    },
+    {
+      "path": "appointment/saveOrUpdate",
+      "expected": 200,
+      "actual": 200,
+      "ms": 13.38
+    },
+    {
+      "path": "appointment/getDetailById",
+      "expected": 200,
+      "actual": 200,
+      "ms": 28.4
+    },
+    {
+      "path": "appointment/saveOrUpdate",
+      "expected": 202,
+      "actual": 202,
+      "ms": 8.64
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 28.46
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 27.49
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 42.73
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 50.54
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 45.89
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 32.1
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 39.41
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 42.79
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 46.85
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 45.13
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 22.79
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 38.36
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 47.89
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 43.44
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 26.74
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 40.18
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 26.81
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 22.26
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 22.45
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 27.6
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 27.9
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 26.16
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 23.2
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 34.59
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 18.31
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 36.77
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 32.75
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 30.73
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 30.96
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 17.63
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 15.43
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 28.43
+    },
+    {
+      "path": "room/pageItem",
+      "expected": 200,
+      "actual": 200,
+      "ms": 34.05
+    }
+  ],
+  "performance": {
+    "samples": 30,
+    "warmup": 3,
+    "data_total": 12,
+    "mean_ms": 32.6,
+    "p95_ms": 47.89
+  },
+  "appointment_id": 13
+}

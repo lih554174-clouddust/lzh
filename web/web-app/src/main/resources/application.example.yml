@@ -1,0 +1,24 @@
+server:
+  port: 8081
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      database: 0
+  jackson:
+    time-zone: GMT+8
+aliyun:
+  sms:
+    access-key-id: ${SMS_ACCESS_KEY_ID}
+    access-key-secret: ${SMS_ACCESS_KEY_SECRET}
+    endpoint: dysmsapi.aliyuncs.com
+springdoc:
+  default-flat-param-object: true
+# Copy to ignored application.yml and supply environment values.
+# JWT requires environment variable LEASE_JWT_SECRET (at least 32 UTF-8 bytes).
